@@ -1,0 +1,8 @@
+../Shell/shell.c:32:13:uart_read	16	static
+../Shell/shell.c:45:12:uart_write	16	static
+../Shell/shell.c:50:12:sh_help	32	static
+../Shell/shell.c:60:6:shell_init	16	static
+../Shell/shell.c:73:5:shell_add	24	static
+../Shell/shell.c:85:12:shell_exec	72	static
+../Shell/shell.c:118:5:shell_run	24	static
+../Shell/shell.c:166:6:shell_uart_rx_callback	16	static,ignoring_inline_asm

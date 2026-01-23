@@ -1,0 +1,11 @@
+../Drivers/CMSIS/Include/core_cm4.h:1933:34:__NVIC_SystemReset	4	static,ignoring_inline_asm
+../Core/Src/task.c:12:6:task_shell	16	static
+../Core/Src/task.c:50:6:task_ToggleLED	16	static
+../Core/Src/task.c:63:6:task_spam	24	static
+../Core/Src/task.c:81:6:taskGive	24	static
+../Core/Src/task.c:101:6:taskTake	24	static
+../Core/Src/task.c:128:6:task_bug	24	static
+../Core/Src/task.c:151:6:task_IdSensor	16	static
+../Core/Src/task.c:168:6:task_configSensor	16	static
+../Core/Src/task.c:189:6:Task_ReadSensor	16	static
+../Core/Src/task.c:202:6:task_DisplaySensor	24	static

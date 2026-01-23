@@ -1,0 +1,11 @@
+../Core/Src/fonctions.c:12:5:ToggleLED	24	static
+../Core/Src/fonctions.c:45:5:spam	24	static
+../Core/Src/fonctions.c:67:5:fonction	24	static
+../Core/Src/fonctions.c:79:5:addition	32	static
+../Core/Src/fonctions.c:104:6:HAL_UART_RxCpltCallback	16	static
+../Core/Src/fonctions.c:115:6:vApplicationStackOverflowHook	16	static,ignoring_inline_asm
+../Core/Src/fonctions.c:121:6:configureTimerForRunTimeStats	8	static
+../Core/Src/fonctions.c:126:15:getRunTimeCounterValue	4	static
+../Core/Src/fonctions.c:133:5:Shell_Command_Stats	16	static
+../Core/Src/fonctions.c:172:5:id_sensor	16	static
+../Core/Src/fonctions.c:186:5:DisplaySensor	16	static

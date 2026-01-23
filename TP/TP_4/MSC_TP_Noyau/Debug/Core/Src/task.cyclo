@@ -1,0 +1,11 @@
+../Drivers/CMSIS/Include/core_cm4.h:1933:34:__NVIC_SystemReset	1
+../Core/Src/task.c:12:6:task_shell	1
+../Core/Src/task.c:50:6:task_ToggleLED	1
+../Core/Src/task.c:63:6:task_spam	2
+../Core/Src/task.c:81:6:taskGive	2
+../Core/Src/task.c:101:6:taskTake	2
+../Core/Src/task.c:128:6:task_bug	1
+../Core/Src/task.c:151:6:task_IdSensor	1
+../Core/Src/task.c:168:6:task_configSensor	1
+../Core/Src/task.c:189:6:Task_ReadSensor	2
+../Core/Src/task.c:202:6:task_DisplaySensor	2

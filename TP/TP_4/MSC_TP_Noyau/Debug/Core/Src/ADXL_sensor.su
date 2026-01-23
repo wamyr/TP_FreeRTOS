@@ -1,0 +1,6 @@
+../Core/Src/ADXL_sensor.c:13:6:id_capteur	16	static
+../Core/Src/ADXL_sensor.c:60:6:ADXL_Write	24	static
+../Core/Src/ADXL_sensor.c:81:6:ADXL_Read	16	static
+../Core/Src/ADXL_sensor.c:107:6:ConfigSensor	16	static
+../Core/Src/ADXL_sensor.c:127:6:HAL_GPIO_EXTI_Callback	24	static,ignoring_inline_asm
+../Core/Src/ADXL_sensor.c:142:6:ReadSensor	48	dynamic
