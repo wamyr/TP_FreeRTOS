@@ -125,7 +125,7 @@ int main(void)
 
 
 
-	if (pdPASS != xTaskCreate(task_shell, "shell", 512, NULL, 4 ,&h_task_shell))
+	if (pdPASS != xTaskCreate(task_shell, "shell", 512, NULL, 3 ,&h_task_shell))
 	{
 		printf("error creating task Take \r\n");
 		Error_Handler();
@@ -151,7 +151,7 @@ int main(void)
 		printf("error creating task Take \r\n");
 		Error_Handler();
 	}*/
-
+/*
 	if( pdPASS != xTaskCreate(task_IdSensor, "IdSensor", 512, NULL, 2, &h_task_IdSensor)){
 		printf("error creating task Take \r\n");
 		Error_Handler();
@@ -168,7 +168,7 @@ int main(void)
 	if( pdPASS != xTaskCreate(task_DisplaySensor, "DisplaySensor", 512, NULL, 2, &h_task_DisplaySensor)){
 		printf("error creating task Take \r\n");
 		Error_Handler();
-	}
+	}*/
 	/*
 	Task_bug_mutex = xSemaphoreCreateMutex();
 	if (Task_bug_mutex != NULL) {

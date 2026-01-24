@@ -16,9 +16,9 @@ void task_shell (void* unused)
 	shell_add('a', addition, "Ma super addition");
 	shell_add('l', ToggleLED, "Une fonction qui prend en paramètre Period_toggle compris entre 0 et 4.9s.");
 	shell_add('s', spam, "spam avec message nombre frequence");
-	shell_add('t', Shell_Command_Stats, "Return stats");
+	shell_add('t', Shell_Command_Stats, "Return stats");/*
 	shell_add('i',id_sensor, "Return who Am I of ADXL sensor");
-	shell_add('d',DisplaySensor, "Return value of accelerometer of ADXL sensor");
+	shell_add('d',DisplaySensor, "Return value of accelerometer of ADXL sensor");*/
 	shell_run();
 
 	// une tâche ne doit JAMAIS retourner ou alors utiliser vtaskdelete

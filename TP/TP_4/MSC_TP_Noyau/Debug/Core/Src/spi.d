@@ -48,7 +48,7 @@ Core/Src/spi.o: ../Core/Src/spi.c ../Core/Inc/spi.h ../Core/Inc/main.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h \
- C:/Users/garbe/Desktop/Ensea/3A/TP_FreeRTOS/2526_MSC_TP_FreeRTOS/TP/TP_3/MSC_TP_Noyau/Shell/Shell.h \
+ C:/Users/garbe/Desktop/Ensea/3A/TP_FreeRTOS/2526_MSC_TP_FreeRTOS/TP/TP_4/MSC_TP_Noyau/Shell/Shell.h \
  ../Core/Inc/Const.h ../Core/Inc/ADXL_sensor.h ../Core/Inc/spi.h \
  ../Core/Inc/usart.h ../Core/Inc/tim.h
 ../Core/Inc/spi.h:
@@ -104,7 +104,7 @@ Core/Src/spi.o: ../Core/Src/spi.c ../Core/Inc/spi.h ../Core/Inc/main.h \
 ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h:
-C:/Users/garbe/Desktop/Ensea/3A/TP_FreeRTOS/2526_MSC_TP_FreeRTOS/TP/TP_3/MSC_TP_Noyau/Shell/Shell.h:
+C:/Users/garbe/Desktop/Ensea/3A/TP_FreeRTOS/2526_MSC_TP_FreeRTOS/TP/TP_4/MSC_TP_Noyau/Shell/Shell.h:
 ../Core/Inc/Const.h:
 ../Core/Inc/ADXL_sensor.h:
 ../Core/Inc/spi.h:

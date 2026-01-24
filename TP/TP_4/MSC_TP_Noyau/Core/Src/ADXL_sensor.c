@@ -14,20 +14,13 @@ void id_capteur(void){
 	uint8_t reg_addr = 0x00; // Registre DEVID
 	uint8_t tx_buffer;       // Buffer d'envoi
 	uint8_t rx_buffer = 0;   // Buffer de réception
-	// --- ÉTAPE 1 : Préparation de l'adresse ---
-	// Pour lire en SPI sur l'ADXL345, il faut mettre le Bit 7 à 1.
-	// 0x00 (DEVID) | 0x80 (Bit de lecture) = 0x80
-	tx_buffer = reg_addr | 0x80;
 
-	// --- ÉTAPE 2 : Chip Select BAS (Activation) ---
-	// Adaptez GPIOA et GPIO_PIN_4 selon votre configuration CubeMX
+
+	tx_buffer = reg_addr | 0x80; 	// Pour lire en SPI sur l'ADXL345, il faut mettre le Bit 7 à 1, 0x00 (DEVID) | 0x80 (Bit de lecture) = 0x80
+
 	HAL_GPIO_WritePin(Cs_GPIO_Port, Cs_Pin, GPIO_PIN_RESET);
-
-	// --- ÉTAPE 3 : Transaction SPI ---
-	// 1. On envoie l'adresse du registre à lire
 	if (HAL_SPI_Transmit(&hspi2, &tx_buffer, 1, 100) == HAL_OK)
 	{
-		// 2. On reçoit la réponse (l'ADXL envoie la donnée)
 		if (HAL_SPI_Receive(&hspi2, &rx_buffer, 1, 100) == HAL_OK)
 		{
 			printf("Succes ! ID lu : 0x%02X (Attendu: 0xE5)\r\n", rx_buffer);
@@ -41,22 +34,14 @@ void id_capteur(void){
 	{
 		printf("Erreur Transmission SPI.\r\n");
 	}
-
-	// --- ÉTAPE 4 : Chip Select HAUT (Désactivation) ---
 	HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_SET);
 
 	printf("idSensor stop \r\n");
 }
 
-// Définitions des registres utiles pour l'exemple
 #define ADXL345_REG_POWER_CTL    0x2D
 #define ADXL345_REG_DATA_FORMAT  0x31
 
-/**
- * @brief  Écrit une valeur dans un registre de l'ADXL345
- * @param  regAddr: Adresse du registre (ex: 0x2D)
- * @param  value: Valeur à écrire (ex: 0x08)
- */
 void ADXL_Write(uint8_t regAddr, uint8_t value)
 {
 	//peut être protégé avec des sémaphores
@@ -68,14 +53,9 @@ void ADXL_Write(uint8_t regAddr, uint8_t value)
 	data[0] = regAddr;
 	data[1] = value;
 
-	// 1. CS Low (Activation)
-	HAL_GPIO_WritePin(Cs_GPIO_Port, Cs_Pin, GPIO_PIN_RESET);
-
-	// 2. Transmission des 2 octets (Adresse + Valeur)
-	HAL_SPI_Transmit(&hspi2, data, 2, 100);
-
-	// 3. CS High (Désactivation)
-	HAL_GPIO_WritePin(Cs_GPIO_Port, Cs_Pin, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(Cs_GPIO_Port, Cs_Pin, GPIO_PIN_RESET); 	// CS Low (Activation)
+	HAL_SPI_Transmit(&hspi2, data, 2, 100); // Transmission des 2 octets (Adresse + Valeur)
+	HAL_GPIO_WritePin(Cs_GPIO_Port, Cs_Pin, GPIO_PIN_SET); 	// CS High (Désactivation)
 }
 
 void ADXL_Read(uint8_t regAddr, uint8_t *rxBuffer, uint8_t size)
@@ -84,24 +64,17 @@ void ADXL_Read(uint8_t regAddr, uint8_t *rxBuffer, uint8_t size)
 	// Bit 7 = 1 (Read Mode)
 	// Bit 6 = 1 si on lit plusieurs octets (Multi-byte mode), sinon 0
 
-	// On prépare l'adresse à envoyer
+
 	regAddr |= 0x80; // Met le bit 7 à 1 (Lecture)
 
 	if (size > 1) {
 		regAddr |= 0x40; // Met le bit 6 à 1 (Auto-increment pour lecture multiple)
 	}
 
-	// 1. CS Low (Activation)
-	HAL_GPIO_WritePin(Cs_GPIO_Port, Cs_Pin, GPIO_PIN_RESET);
-
-	// 2. Envoi de l'adresse du registre qu'on veut lire
-	HAL_SPI_Transmit(&hspi2, &regAddr, 1, 100);
-
-	// 3. Réception des données (L'horloge tourne, le MISO envoie les data)
-	HAL_SPI_Receive(&hspi2, rxBuffer, size, 100);
-
-	// 4. CS High (Désactivation)
-	HAL_GPIO_WritePin(Cs_GPIO_Port, Cs_Pin, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(Cs_GPIO_Port, Cs_Pin, GPIO_PIN_RESET); 	// CS Low (Activation)
+	HAL_SPI_Transmit(&hspi2, &regAddr, 1, 100); 	// Envoi de l'adresse du registre qu'on veut lire
+	HAL_SPI_Receive(&hspi2, rxBuffer, size, 100); 	// Réception des données (L'horloge tourne, le MISO envoie les data)
+	HAL_GPIO_WritePin(Cs_GPIO_Port, Cs_Pin, GPIO_PIN_SET);	// CS High (Désactivation)
 }
 
 void ConfigSensor(void){
@@ -132,9 +105,6 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 
 		// On "donne" le sémaphore depuis l'interruption
 		xSemaphoreGiveFromISR(SemDataReady, &xHigherPriorityTaskWoken);
-
-		// Si la tâche qui attend ce sémaphore est plus prioritaire que la tâche en cours,
-		// on force un changement de contexte immédiat pour y aller tout de suite.
 		portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 	}
 }
