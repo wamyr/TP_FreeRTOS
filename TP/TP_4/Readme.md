@@ -1,55 +1,37 @@
-# 3.  Debug, gestion d’erreur et statistiques
+# 4. Écriture d’un driver
+## 4.1 Configuration de l'ioc :
 
-##3.1 Gestion du tas
+<img width="232" height="177" alt="image" src="https://github.com/user-attachments/assets/61b53a8f-8db1-4eed-9e1c-21f2898dd8b5" />
 
-1) & 2) La zone réservée à l'allocation dynamique est le tas (heap) de FreeRTOS et non du heap C qu'on se fera un plaisir de réduire. Cette zone est donc gérée par FreeRTOS.
+Nous avons configuré les pins PB15 à PB11 pour communiquer avec le capteur avec un protocole SPI. La pin NSS est configurée en exti car permet de recevoir une interruption lorsque l'on reçoit quelque chose du capteur ce qui est pertinent lorsque l'on fait du noyau temps réel.
 
-3) C'était déjà pris en compte
+<img width="485" height="566" alt="image" src="https://github.com/user-attachments/assets/c918bbec-be1e-48fa-86fb-450ab4809960" />
 
-4)
+Nous avons configuré le SPI2 de la manière ci-dessus. Cette configuration n'est pas la plus rapide mais permet d'être sûr de recevoir des données.
 
-<img width="718" height="178" alt="image" src="https://github.com/user-attachments/assets/8ef272e4-5bd4-4f5e-b248-00cd5abc753d" />
+## 4.2 Configuration du driver :
+La première étape est de vérifier que l'on communique bien avec le capteur et ensuite de le configurer en écrivant dans ses registres afin d'ensuite pouvoir lire des valeurs dedans. 
+Pour cela nous avons écrit deux fonctions : id_capteur() et ConfigSensor() .
+Ces fonctions sont appelées par les tâches task_IdSensor() et task_configSensor() qui sont initialement suspendues. En effet, nous voulions pouvoir configurer le capteur quand on le souhaitait à l'aide du shell. 
+Idéalement, lorsque la bonne configuration sera trouvée. Il sera pertinent d'utiliser une tâche de priorité supérieur aux autres qui configure le capteur et se détruit car elle n'aura plus d'utilité. (En gardant la possibilité de recréer cette tâche si nécessaire, en cas d'erreur par exemple).
 
-5) Pour vérifier cela, on écrit une boucle while qui vérifie le statue de la création d'une tâche. Si ce statut est différent de PdPASS on sort de la boucle while. A chaque tour de boucle on incrémente une variable pour connaître le nombre de fois que l'on a créé une tâche.
+## 4.3 Récupération des données du capteur :
+Nous avons exploré la datasheet du capteur afin de trouver les registres permettant de lire les valeurs de l'accéléromètre. Pour être sûr d'être toujours à jours sur les données reçus, nous avons décidé d'utiliser le callback de la pin NSS. Effectivement, cela permet de débloquer une tâche avec un sémaphore, ici Task_ReadSensor(), qui appelle la fonction ReadSensor() qui vient lire les données, les sépares en 3 valeurs x, y et z et les stocks dans une QUEUE. Pour simplifier ces étapes nous utiliser des structures qui permettent de ordonner MSB et LSB en x, y et z.
+Nous n'avons pas encore pris en compte la résolution dans cette étape ce qui fait que les résultats ne sont pas encore exploitable :
 
-Résultat :
+<img width="477" height="439" alt="Capture d&#39;écran 2026-01-13 120214" src="https://github.com/user-attachments/assets/d33ba140-1ad3-4a01-bcf1-4c085c274259" />
 
-<img width="211" height="33" alt="image" src="https://github.com/user-attachments/assets/ab7cb7de-9aaa-4858-a90a-03c18702b872" />
+La prochaine étape serait de corriger trois problèmes : 
+- la résolution en configurant correctement capteur en fonction de notre application,
+- obtenir une valeur moyenne de x, y et z car, actuellement, s'il y a une erreur de mesure, rien n'est pris en compte,
+- La queue fonctionne en FIFO, donc on n'est pas nécessairement à jour sur les valeurs de l'accéléromètre lorsqu'on les affiche.
 
-6) La mémoire n'a pas changé et cela est normal car la création de tâche se réalise dans la pile de manière dynamique (en utilisant xtaskcreate, on verra dans la suite du TP que xtaskcreatestatic préalloue la mémoire). Or, build analyser affiche l'état de la mémoire une fois l'allocation mémoire réalisée (static) donc ne peut afficher ce qui est allouée dans la pile après avoir flash. Pour voir l'état de la pile de FreeRTOS, il faudrait afficher xPortGetFreeHeapSize() dans le terminal.
+Idéalement, une fois le capteur configuré, il aurait fallu modifier les tâches Task_ReadSensor() et task_DisplaySensor() pour que lorsque l'on veut lire la valeur de l'accéléromètre, on :
+- autorise (sémaphore + buffer) le stockage dans une queue des valeurs de x, y et z,
+- réalise la moyenne de ces valeurs sans oublier le formatages de celles-ci selon la résolution employée,
+- afficher ces valeurs.
 
-7) & 8) On a augmenté la heap_size à 30000 bytes au lieu de 20000 bytes.
+Finalement, une gestion des possibles erreurs de préemption aurait été pertinente notamment lors de la lecture des données du capteurs pour éviter des valeur abérantes. 
 
-<img width="712" height="151" alt="image" src="https://github.com/user-attachments/assets/9b46b4ee-5bbe-4daa-af04-18cf7e276f2f" />
-
-La mémoire flash est plus pleine que précédemment. En effet, comme expliqué ci-dessus, on a augmenté la heap_size donc la taille de la pile de FreeRTOS donc de manière static, c'est pourquoi cette fois-ci on observe une augmentation de la flash.
-
-##3.2 Gestion des piles :
-
-1) & 2) & 3) & 4) On décide de configurer CHECK_FOR_STACK_OVERFLOW à 2 car permet de vérifier si la pile de la tâche déborde. C'est une méthode qui n'est pas la plus rapide mais reste pertinente dans ce problème de de stack overflow. On écrit donc la fonction vApplicationStackOverflowHook qui est appelé si il y a une détection de débordemment de pile. Dedans on affiche dans le terminal qu'il y a un débordement de tâche et on affiche la tâche en question, on bloque les interruptions (permmet de tuer le Scheduler et figer le système car si dépasse la pile et que l'on écrit n'importe où, un actionneur pourrait lors d'une interruption lire quelque chose qui l'active)
-On écrit donc la tâche task_stack_overflow où l'on tente d'allouer 2000 octets sur une pile de 1024 octets. Pour être sûr d'écraser la mémoire on va écrire dedans. 
-
-Résultat :
-
-<img width="268" height="34" alt="image" src="https://github.com/user-attachments/assets/11459020-0d47-43f3-96dd-34db0aacc167" />
-
-On détecte effectivement le stack_overflow.
-
-5) Il existe les fonctions :
-**Fonction :** `void vApplicationIdleHook( void );`qui se configure avec configUSE_IDLE_HOOK. Cette fonction est appelée en boucle par la **Tâche Idle** lorsque le processeur n'a aucune autre tâche à exécuter. Elle permet de mettre le microcontrôleur en mode veille (Sleep Mode) pour économiser l'énergie et d'executer des tâches de fond à très basse priorité (clignotement de LED d'état).
-
-**Fonction :** `void vApplicationTickHook( void );` qui se configure par configUSE_TICK_HOOK. Cette fonction est appelée à chaque **Tick d'interruption**. Elle permet d'implémenter des fonctionnalités périodiques très rapides ou une base de temps simple sans créer de tâche dédiée.
-
-**Fonction :** `void vApplicationMallocFailedHook( void );`qui se configure avec configUSE_MALLOC_FAILED_HOOK. Appelée lorsqu'un appel à `pvPortMalloc()` (ou la création d'une tâche/queue/sémaphore) échoue par **manque de mémoire Heap**. Elle permet donc de détecter immédiatement un dimensionnement trop faible du Heap (`configTOTAL_HEAP_SIZE`) ou une fuite de mémoire.
-
-**Fonction :** `void vApplicationDaemonTaskStartupHook( void );`qui se configure avec configUSE_DAEMON_TASK_STARTUP_HOOK. Elle est appelée une seule fois au démarrage du système, exactement au moment où la tâche Timer (Daemon Task) commence à s'exécuter. ELle permet d'exécuter du code d'initialisation qui nécessite que le scheduler soit déjà actif. Par exemple : Démarrer des Timers logiciels ou poster un événement initial.
-
-##3.3 Statistiques dans l'IDE :
-
-Il faut ajouter les screens des statistiques et expliquer ce qu'on a mis dans les fonctions et quelles tâches on va utiliser pour queue et sémaphore.
-
-##3.4 Affichage des statistiques dans le shell
-
-On en est ici
 
 
